@@ -1,6 +1,8 @@
 import { isCSVTable, parseFromTxt } from '../../src/module/table/parse';
 import { rangeStringMap } from '../../src/module/table/lineManipulators';
 
+// npx vitest run --globals test/table/txt-ranges.test.ts
+
 describe('parseFromTxt ranges', () => {
   it('accepts a tab or non-breaking space between the range and the text', () => {
     const txt = 'My Table\n1\tFirst, with a comma.\n2-11 Second.\n12–13\tThird.';
@@ -29,6 +31,38 @@ describe('parseFromTxt ranges', () => {
 describe('rangeStringMap', () => {
   it('maps N+ to [N, N]', () => {
     expect(rangeStringMap('32+')).toEqual([32, 32]);
+  });
+
+  it('keeps a lone 0 as a zero roll', () => {
+    expect(rangeStringMap('0')).toEqual([0, 0]);
+    expect(rangeStringMap('0-2')).toEqual([0, 2]);
+  });
+
+  it('maps a d100 "00" to 100', () => {
+    expect(rangeStringMap('00')).toEqual([100, 100]);
+    expect(rangeStringMap('00.')).toEqual([100, 100]);
+    expect(rangeStringMap('91-00')).toEqual([91, 100]);
+    expect(rangeStringMap('96–00')).toEqual([96, 100]);
+  });
+});
+
+describe('parseFromTxt zero row', () => {
+  it('includes a 0 result', () => {
+    const txt = [
+      'Crit Table, 0-Level Characters',
+      '0 Inflict +1d6 damage and you are disarmed.',
+      '1 Inflict +1d3 damage.',
+      '2 Inflict +1d4 damage.',
+      '6+ Strike disarms foe. You gain a free attack.',
+    ].join('\n');
+    const table = parseFromTxt(txt);
+    expect(table.results.map((r) => r.range)).toEqual([
+      [0, 0],
+      [1, 1],
+      [2, 2],
+      [6, 6],
+    ]);
+    expect(table.results[0].description).toBe('Inflict +1d6 damage and you are disarmed.');
   });
 });
 

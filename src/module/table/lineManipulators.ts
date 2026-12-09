@@ -14,21 +14,22 @@ export function hasWeights(item: string): boolean {
 
 export const breakLines = (data: string): string[] => data.split('\n').filter((line) => line !== '');
 
+/** "00" is the d100 convention for 100; a lone "0" is a real zero roll (e.g. a modified d6 table). */
+const rangeBound = (part: string): number => (part.trim().replace(/\D+$/, '') === '00' ? 100 : Number(part));
+
 export const rangeStringMap = (current: string): [number, number] => {
   let start: number, end: number;
-  if (current.includes('–')) {
-    [start, end] = current.split('–').map(Number);
-  } else if (current.includes('-')) {
-    [start, end] = current.split('-').map(Number);
+  const dash = ['–', '-'].find((d) => current.includes(d));
+  if (dash) {
+    const [first, last] = current.split(dash);
+    start = Number(first);
+    end = rangeBound(last);
   } else if (/^\d+\+$/.test(current.trim())) {
     // Open-ended "N+" row, e.g. "32+".
     start = end = parseInt(current, 10);
   } else {
-    start = Number(current);
-    end = start;
+    start = end = rangeBound(current);
   }
-  if (end === 0) end = 100;
-  if (start === 0) start = 1;
   return [start, end];
 };
 

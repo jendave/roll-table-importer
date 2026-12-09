@@ -127,6 +127,19 @@ d100 This place is located...
 95-100 In a place reachable only by magic.
 ```
 
+[Dungeon Crawl Classics](https://foundryvtt.com/packages/dcc) open-ended tables are supported.
+
+```txt
+Crit Table, 0-Level Characters
+0 Inflict +1d6 damage and you are disarmed.
+1 Inflict +1d3 damage.
+2 Inflict +1d4 damage.
+3 Inflict +1d3 damage and the foe falls to the bottom of the initiative count next round.
+4 Inflict +1d4 damage and the foe suffers a -10’ penalty to speed until healed.
+5 Inflict +1d6 damage.
+6+ Strike disarms foe. You gain a free attack.
+```
+
 ### JSON
 
 For JSON, both files/directories and pasted text can be used by the importer.

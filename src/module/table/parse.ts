@@ -105,6 +105,9 @@ export function parseFromCSV(filename: string, lines: string[]): TableData {
 
 // ─── TXT parser ───────────────────────────────────────────────────────────────
 
+/** A formula line leads with the die ("d8 Device"); a result row like "0 Inflict +1d6" does not. */
+const FORMULA_LINE_REGEX = /^[0-9]*d[0-9]{1,4}\b/;
+
 const trimDieLine = (line: string): string => `1d${line.trim().split(' ')[0].replace('1d', '').replace('d', '')}`;
 
 /** True when the first line of a file looks like a table title rather than a result row. */
@@ -158,7 +161,7 @@ export function parseFromTxt(input: string, options?: ParseFromTxtOptions): Foun
     const beforeDie = split[0]?.trim() ?? '';
     const afterDie = split[2]?.trim() ?? '';
     rawName = beforeDie || afterDie;
-  } else if (lines.length > 0 && hasDieNumber(lines[0])) {
+  } else if (lines.length > 0 && FORMULA_LINE_REGEX.test(lines[0].trim())) {
     formula = trimDieLine(lines.shift() ?? '');
   }
 

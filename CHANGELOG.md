@@ -2,6 +2,10 @@
 
 [Roll Table Importer](https://foundryvtt.com/packages/roll-table-importer)
 
+## [2.0.3](https://github.com/jendave/roll-table-importer/blob/main/CHANGELOG.md) (2026-12-09)
+
+* Several [parsing fixes](https://github.com/jendave/roll-table-importer/pull/7) by cyface including [Dungeon Crawl Classics](https://foundryvtt.com/packages/dcc) open-ended tables.
+
 ## [2.0.2](https://github.com/jendave/roll-table-importer/blob/main/CHANGELOG.md) (2026-07-29)
 
 * Fixed ([Issue #5 - File import names table after filename instead of first line](https://github.com/jendave/roll-table-importer/issues/5)).
