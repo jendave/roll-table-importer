@@ -7,3 +7,14 @@ export interface UserData {
 }
 
 export type Handler = (data: UserData) => Promise<void>;
+
+/** Did the user paste something or pick a file or directory? */
+export function hasInput(data: UserData): boolean {
+  return Boolean(
+    data.clipboardInput?.trim() ||
+      data.foundryFile?.trim() ||
+      data.foundryDirectory?.trim() ||
+      data.selectedFiles?.length ||
+      data.directoryFiles?.length,
+  );
+}

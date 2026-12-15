@@ -2,6 +2,25 @@
 
 [Roll Table Importer](https://foundryvtt.com/packages/roll-table-importer)
 
+## [3.0.0](https://github.com/jendave/roll-table-importer/blob/main/CHANGELOG.md) (2026-12-14)
+
+* Fixed pasted tables starting with a die (such as `d12`) using the number of results for the formula instead of the stated die.
+* Fixed pasted tables failing to import when a result wrapped onto a second line. The extra line is now joined to the result above it.
+* Fixed collections losing `d100` and other dice from their tables.
+* Fixed CSV lines without a `|` creating a broken table. They are now joined to the result above.
+* Fixed descriptions starting with a space when a range was on its own line.
+* Table names keep their capitals (`NPC Names` no longer becomes `Npc Names`), and names from Foundry server files decode characters such as apostrophes.
+* The `Folder Depth` setting now works. Deep directories no longer stop an import partway through; tables go into the deepest folder allowed.
+* One file that fails no longer stops the rest of a directory or multi-file import. The summary shows how many tables were imported and how many files failed or were skipped.
+* Pasting a table now shows a confirmation.
+* Clicking `Import` with nothing pasted or selected now shows a warning instead of closing the dialog.
+* Clicking `Import` twice no longer imports every table twice.
+* Clicking `Import Tables` while the dialog is open brings it to the front instead of opening a second copy.
+* Changing the `Table Importer` setting now prompts for a reload.
+* All text in the dialog, settings and notifications can now be translated.
+* Removed the module's use of jQuery.
+* Development: added a test runner, updated the Foundry type definitions to v13, and releases now require the type check and tests to pass.
+
 ## [2.0.3](https://github.com/jendave/roll-table-importer/blob/main/CHANGELOG.md) (2026-12-09)
 
 * Several [parsing fixes](https://github.com/jendave/roll-table-importer/pull/7) by cyface including [Dungeon Crawl Classics](https://foundryvtt.com/packages/dcc) open-ended tables.

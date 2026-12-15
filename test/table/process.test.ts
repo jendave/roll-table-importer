@@ -1,32 +1,10 @@
-import { parseFromTxt, parseMultiLineWeighted } from '../../src/module/table/parse';
-import { txtToFoundry } from '../../src/module/table/process';
-import { parseWeightedTable } from '../../src/module/table/reddit';
-import { isCSVTable, isJSONTable } from '../../src/module/table/parse';
-import { isRedditCollection } from '../../src/module/table/reddit';
-
-describe('txtToFoundry', () => {
-  it('should convert a txt file to a foundry file', () => {
-    const txt = `test table\noil\nflour\nwater`;
-    expect(txtToFoundry(txt)).toEqual({
-      name: 'Test Table',
-      formula: '1d3',
-      results: [
-        {
-          range: [1, 1],
-          text: 'oil',
-        },
-        {
-          range: [2, 2],
-          text: 'flour',
-        },
-        {
-          range: [3, 3],
-          text: 'water',
-        },
-      ],
-    });
-  });
-});
+import {
+  isCSVTable,
+  isJSONTable,
+  isRedditCollection,
+  parseFromTxt,
+  parseWeightedTable,
+} from '../../src/module/table/parse';
 
 describe('parseFromTxt', () => {
   it('should parse a valid txt table', () => {
@@ -34,18 +12,22 @@ describe('parseFromTxt', () => {
     expect(parseFromTxt(txt)).toEqual({
       name: 'Test Table',
       formula: '1d3',
+      description: '',
       results: [
         {
           range: [1, 1],
-          text: 'oil',
+          name: '',
+          description: 'oil',
         },
         {
           range: [2, 2],
-          text: 'flour',
+          name: '',
+          description: 'flour',
         },
         {
           range: [3, 3],
-          text: 'water',
+          name: '',
+          description: 'water',
         },
       ],
     });
@@ -60,29 +42,34 @@ describe('parseFromTxt', () => {
   });
 });
 
-describe('parseMultiLineWeighted', () => {
-  it('should process a table with multi line weights', () => {
+describe('parseFromTxt with ranges on their own lines', () => {
+  it('should attach each result to the range line above it', () => {
     const text =
       "Political Region\n1-50\nLords' Alliance\n51-60\nDwarfholds of the North\n71-95\nIndependent Realms\n96-100\nUnderdark";
-    expect(parseMultiLineWeighted(text)).toEqual({
+    expect(parseFromTxt(text)).toEqual({
       name: 'Political Region',
       formula: '1d100',
+      description: '',
       results: [
         {
           range: [1, 50],
-          text: "Lords' Alliance",
+          name: '',
+          description: "Lords' Alliance",
         },
         {
           range: [51, 60],
-          text: 'Dwarfholds of the North',
+          name: '',
+          description: 'Dwarfholds of the North',
         },
         {
           range: [71, 95],
-          text: 'Independent Realms',
+          name: '',
+          description: 'Independent Realms',
         },
         {
           range: [96, 100],
-          text: 'Underdark',
+          name: '',
+          description: 'Underdark',
         },
       ],
     });
@@ -96,22 +83,27 @@ describe('parseWeightedTable', () => {
     expect(parseWeightedTable(text)).toEqual({
       name: 'Political Region',
       formula: '1d100',
+      description: '',
       results: [
         {
           range: [1, 50],
-          text: "Lords' Alliance",
+          name: '',
+          description: "Lords' Alliance",
         },
         {
           range: [51, 60],
-          text: 'Dwarfholds of the North',
+          name: '',
+          description: 'Dwarfholds of the North',
         },
         {
           range: [71, 95],
-          text: 'Independent Realms',
+          name: '',
+          description: 'Independent Realms',
         },
         {
           range: [96, 100],
-          text: 'Underdark',
+          name: '',
+          description: 'Underdark',
         },
       ],
     });
@@ -152,7 +144,7 @@ describe('DND 5e Table format', () => {
     expect(parsed.name).toBe('Urban Chase Complications');
     expect(parsed.formula).toBe('1d20');
     expect(parsed.results.length).toBe(11);
-    expect(parsed.results[parsed.results.length - 1].text).toBe('No complication.');
+    expect(parsed.results[parsed.results.length - 1].description).toBe('No complication.');
     expect(parsed.results[parsed.results.length - 1].range[1]).toEqual(20);
   });
   it('should parse an alternative DNDBeyond 5e table', () => {
@@ -162,7 +154,7 @@ describe('DND 5e Table format', () => {
     expect(parsed.name).toBe('Rooftop Chase Complications');
     expect(parsed.formula).toBe('1d20');
     expect(parsed.results.length).toBe(11);
-    expect(parsed.results[parsed.results.length - 1].text).toBe('No complication.');
+    expect(parsed.results[parsed.results.length - 1].description).toBe('No complication.');
     expect(parsed.results[parsed.results.length - 1].range[1]).toEqual(20);
   });
 });

@@ -1,22 +1,14 @@
 import { Config, registerSettings } from './settings';
 import { preloadTemplates } from './preloadTemplates';
 import { processTableJSON } from './table/process';
-import { renderSidebarButtons } from './renderSidebarButtons';
+import { renderSidebarButtons, SidebarApp } from './renderSidebarButtons';
 import CONSTANTS from './constants';
 
-Hooks.on('renderSidebarTab', (settings: Settings) => {
+Hooks.on('renderRollTableDirectory', (app: SidebarApp) => {
   if (!(game as Game)?.user?.isGM) return;
   const config = Config._load();
   if (config.tableImporter) {
-    renderSidebarButtons(settings, 'tables', processTableJSON);
-  }
-});
-
-Hooks.on('renderRollTableDirectory', (settings: Settings) => {
-  if (!(game as Game)?.user?.isGM) return;
-  const config = Config._load();
-  if (config.tableImporter) {
-    renderSidebarButtons(settings, 'tables', processTableJSON);
+    renderSidebarButtons(app, 'tables', processTableJSON);
   }
 });
 

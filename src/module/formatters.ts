@@ -1,12 +1,23 @@
 import { TableEntry } from './table/types';
 
-/** Cleans a filename or raw string into a title-cased display name. */
+/** Decodes URL escapes (Foundry server paths are URL-encoded), leaving malformed ones alone. */
+function decodeName(name: string): string {
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name.replace(/%20/g, ' ');
+  }
+}
+
+/**
+ * Cleans a filename or raw string into a display name: underscores become spaces and each word
+ * starts with a capital. The rest of each word is left alone so "NPC" or "0-Level" survive.
+ */
 export function cleanName(name: string): string {
-  return name
+  return decodeName(name)
     .replace(/_/g, ' ')
-    .replace(/%20/g, ' ')
     .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ')
     .trim();
 }

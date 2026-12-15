@@ -87,14 +87,27 @@ export function parseBasicJSON(table: BasicTable): TableData {
 
 // ─── CSV parser ───────────────────────────────────────────────────────────────
 
+/** Appends a line without its own range to the previous result's description. */
+function appendToLast(acc: TableEntry[], line: string): void {
+  const last = acc[acc.length - 1];
+  if (!last) return;
+  const text = line.trim();
+  last.description = last.description ? `${last.description} ${text}` : text;
+}
+
 export function parseFromCSV(filename: string, lines: string[]): TableData {
-  const results: TableEntry[] = lines.map((line) => {
+  const results = lines.reduce<TableEntry[]>((acc, line) => {
     const separatorIndex = line.indexOf('|');
+    if (separatorIndex < 0) {
+      // No "range|" prefix: a wrapped line belonging to the previous result.
+      appendToLast(acc, line);
+      return acc;
+    }
     const rangeStr = line.slice(0, separatorIndex);
-    const text = line.slice(separatorIndex + 1);
-    const { name, description } = parseResultText(text);
-    return { name, description, range: rangeStringMap(rangeStr) };
-  });
+    const { name, description } = parseResultText(line.slice(separatorIndex + 1));
+    acc.push({ name, description, range: rangeStringMap(rangeStr) });
+    return acc;
+  }, []);
   return {
     name: nameFromFile(filename),
     description: '',
@@ -134,8 +147,9 @@ const entryTxtReduce = (acc: TableEntry[], curr: string): TableEntry[] => {
     const rangeStr = trimmed.split(/\s/, 1)[0];
     const { name, description } = parseResultText(trimmed.slice(rangeStr.length));
     acc.push({ name, description, range: rangeStringMap(rangeStr) });
-  } else if (acc.length > 0) {
-    acc[acc.length - 1].description += ` ${curr.trim()}`;
+  } else {
+    // A range on its own line ("1-50") starts with an empty description; don't prefix a space.
+    appendToLast(acc, curr);
   }
   return acc;
 };
@@ -190,16 +204,35 @@ export function parseFromTxt(input: string, options?: ParseFromTxtOptions): Foun
 
 // ─── Reddit / weighted collection parsing ─────────────────────────────────────
 
-function applyWeights(name: string, description: string, lines: string[]): FoundryTable {
-  const results: TableEntry[] = hasWeights(lines[0]) ? lines.map(addWeight) : lines.map(textToEntry);
-  return { name, description, formula: formulaFromEntries(results), results };
+/** A die at the start of a title line, e.g. "d12 The castle..." or "1d100 Odors". */
+const LEADING_DIE_REGEX = /^\s*\d*d(\d{1,4})\b/;
+
+/** Splits a collection before each line that starts with a die. */
+const COLLECTION_SPLIT_REGEX = /\n(?=d\d{1,4}\b)/;
+
+function formulaFromTitle(title: string): string | undefined {
+  const match = title.match(LEADING_DIE_REGEX);
+  return match ? `1d${match[1]}` : undefined;
+}
+
+/**
+ * Builds a table from Reddit-style lines. If the first line has a range, every
+ * line with a range starts a result and lines without one continue it.
+ * Otherwise each line is its own result.
+ */
+function applyWeights(name: string, description: string, lines: string[], formula?: string): FoundryTable {
+  const results: TableEntry[] = hasWeights(lines[0])
+    ? lines.reduce<TableEntry[]>((acc, line) => {
+        if (hasWeights(line)) acc.push(addWeight(line));
+        else appendToLast(acc, line);
+        return acc;
+      }, [])
+    : lines.map(textToEntry);
+  return { name, description, formula: formula ?? formulaFromEntries(results), results };
 }
 
 function parseRedditName(raw: string): string {
-  return raw
-    .replace(/d[0-9]{1,3}/, '')
-    .replace(/[0-9]{1,3}/, '')
-    .trim();
+  return raw.replace(LEADING_DIE_REGEX, '').trim();
 }
 
 function extractTableDescription(lines: string[]): string {
@@ -217,7 +250,7 @@ export function parseWeightedTable(userInput: string): FoundryTable {
     rawName = lines.shift() ?? 'Parsed Table';
   }
   const description = extractTableDescription(lines);
-  return applyWeights(parseRedditName(rawName), description, lines);
+  return applyWeights(parseRedditName(rawName), description, lines, formulaFromTitle(rawName));
 }
 
 export interface TableCollection {
@@ -230,11 +263,13 @@ function parseRedditTable(input: string): FoundryTable {
   const rawName = lines.shift() ?? 'No Name';
   const description = extractTableDescription(lines);
   if (lines.length === 0) throw new Error('No result lines found');
-  return applyWeights(parseRedditName(rawName), description, lines);
+  return applyWeights(parseRedditName(rawName), description, lines, formulaFromTitle(rawName));
 }
 
 export function parseRedditCollection(userInput: string): TableCollection {
-  const parts = userInput.split(/\nd[0-9]{1,2}/);
+  // Split *before* each die line so the die stays with its table (the old split
+  // consumed it, turning "d100" into "d10" plus a stray "0").
+  const parts = userInput.split(COLLECTION_SPLIT_REGEX);
   const name = (parts.shift() ?? 'No Name').trim();
   return { name, collection: parts.map(parseRedditTable) };
 }
@@ -244,5 +279,5 @@ export function isRedditTable(userInput: string): boolean {
 }
 
 export function isRedditCollection(userInput: string): boolean {
-  return userInput.split(/\nd[0-9]{1,2}/).length > 2;
+  return userInput.split(COLLECTION_SPLIT_REGEX).length > 2;
 }

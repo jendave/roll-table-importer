@@ -1,5 +1,6 @@
 import CONSTANTS from './constants';
-import { Handler, UserData } from './importForm';
+import { i18nKey, t } from './i18n';
+import { Handler, hasInput, UserData } from './importForm';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { ApplicationV2, HandlebarsApplicationMixin } = (foundry as any).applications.api;
@@ -17,7 +18,7 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
     id: 'roll-table-importer',
     classes: ['roll-table-importer'],
     tag: 'div',
-    window: { title: 'Import Rollable Tables', resizable: true },
+    window: { title: i18nKey('Dialog.Title'), resizable: true },
     position: { width: 460, height: 520, top: 20, left: window.innerWidth - 710 },
   };
 
@@ -43,12 +44,12 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
     const clearFoundry = () => {
       foundryFileInput.value = '';
       foundryDirInput.value = '';
-      foundryStatus.textContent = 'Nothing selected.';
+      foundryStatus.textContent = t('Dialog.NothingSelected');
     };
     const clearLocal = () => {
       localFileInput.value = '';
       localDirInput.value = '';
-      localStatus.textContent = 'Nothing selected.';
+      localStatus.textContent = t('Dialog.NothingSelected');
     };
 
     // ── Foundry File picker ───────────────────────────────────────────────────
@@ -74,7 +75,7 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
           clearLocal();
           foundryDirInput.value = path;
           foundryFileInput.value = '';
-          foundryStatus.textContent = `Directory: ${path}`;
+          foundryStatus.textContent = t('Dialog.DirectoryPath', { path });
         },
       }).render(true);
     });
@@ -86,9 +87,9 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
       if (count > 0) {
         clearFoundry();
         localDirInput.value = '';
-        localStatus.textContent = `${count} file(s) selected.`;
+        localStatus.textContent = t('Dialog.FilesSelected', { count });
       } else {
-        localStatus.textContent = 'Nothing selected.';
+        localStatus.textContent = t('Dialog.NothingSelected');
       }
     });
 
@@ -99,14 +100,15 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
       if (count > 0) {
         clearFoundry();
         localFileInput.value = '';
-        localStatus.textContent = `Directory: ${count} file(s) found.`;
+        localStatus.textContent = t('Dialog.DirectoryFiles', { count });
       } else {
-        localStatus.textContent = 'Nothing selected.';
+        localStatus.textContent = t('Dialog.NothingSelected');
       }
     });
 
     // ── Import ────────────────────────────────────────────────────────────────
-    root.querySelector('#importButton')?.addEventListener('click', async () => {
+    const importButton = root.querySelector<HTMLButtonElement>('#importButton');
+    importButton?.addEventListener('click', async () => {
       const data: UserData = {
         clipboardInput: (root.querySelector('textarea#clipboardInput') as HTMLTextAreaElement)?.value ?? '',
         foundryFile: (root.querySelector('#foundryFile') as HTMLInputElement)?.value || undefined,
@@ -114,7 +116,17 @@ export class ImportTableForm extends HandlebarsApplicationMixin(ApplicationV2) {
         selectedFiles: localFileInput.files?.length ? localFileInput.files : undefined,
         directoryFiles: localDirInput.files?.length ? localDirInput.files : undefined,
       };
-      await this._handler(data);
+      if (!hasInput(data)) {
+        ui.notifications?.warn(t('Notifications.NothingToImport'));
+        return;
+      }
+      // Prevent a double-click from importing everything twice.
+      importButton.disabled = true;
+      try {
+        await this._handler(data);
+      } finally {
+        importButton.disabled = false;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (this as any).close();
     });

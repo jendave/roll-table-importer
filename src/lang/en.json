@@ -1,1 +1,40 @@
-{}
+{
+  "roll-table-importer": {
+    "Settings": {
+      "FolderDepth": {
+        "Name": "Folder Depth",
+        "Hint": "How many levels of folders a directory import creates. Tables in deeper directories go into the deepest folder created. Foundry allows 4 levels by default; to go higher, use a module that raises the limit, such as MoarFolders."
+      },
+      "TableImporter": {
+        "Name": "Table Importer",
+        "Hint": "Display the Import Tables button. It imports tables pasted from reddit.com/r/BehindTheTables and other formats."
+      }
+    },
+    "Sidebar": {
+      "ImportTables": "Import Tables"
+    },
+    "Dialog": {
+      "Title": "Import Rollable Tables",
+      "FoundryServer": "Foundry Server",
+      "LocalComputer": "Local Computer",
+      "File": "File",
+      "Files": "File(s)",
+      "Directory": "Directory",
+      "NothingSelected": "Nothing selected.",
+      "DirectoryPath": "Directory: {path}",
+      "FilesSelected": "{count} file(s) selected.",
+      "DirectoryFiles": "Directory: {count} file(s) found.",
+      "PastePlaceholder": "Paste text, JSON, or CSV here — or use the pickers above.",
+      "Import": "Import"
+    },
+    "Notifications": {
+      "NothingToImport": "Roll Table Importer: Paste a table or choose a file or directory first.",
+      "Imported": "Roll Table Importer: Imported {count} table(s).",
+      "FilesFailed": "Roll Table Importer: {count} file(s) could not be imported. Check the browser console for details.",
+      "NothingImportedSkipped": "Roll Table Importer: Nothing imported ({count} unsupported file(s) skipped). Supported types: .txt, .csv, .json.",
+      "NothingImportedNoFiles": "Roll Table Importer: Nothing imported (no files found). Supported types: .txt, .csv, .json.",
+      "ParseFailed": "Roll Table Importer: Failed to parse input. Check the browser console for details.",
+      "ImportFailed": "Roll Table Importer: Import failed. Check the browser console for details."
+    }
+  }
+}

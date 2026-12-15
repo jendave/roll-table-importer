@@ -3,6 +3,6 @@ const CONSTANTS = Object.freeze({
     name: 'roll-table-importer',
     title: 'Rollable Tables Importer',
   },
-});
+} as const);
 
 export default CONSTANTS;

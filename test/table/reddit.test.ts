@@ -1,4 +1,4 @@
-import { isRedditCollection, parseRedditCollection, parseWeightedTable } from '../../src/module/table/reddit';
+import { isRedditCollection, parseRedditCollection, parseWeightedTable } from '../../src/module/table/parse';
 import { hasDieNumber } from '../../src/module/table/stringInspectors';
 import { hasWeights } from '../../src/module/table/lineManipulators';
 

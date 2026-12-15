@@ -1,4 +1,5 @@
 import CONSTANTS from './constants';
+import { i18nKey } from './i18n';
 
 export interface ClientSettingsReader {
   get<T>(scope: string, key: string): T;
@@ -34,19 +35,21 @@ export class Config {
 
 export function registerSettings(): void {
   (game as Game)?.settings?.register(CONSTANTS.module.name, 'folderDepth', {
-    name: 'Folder Depth',
-    hint: `Folders will only be created up to this depth. If this is set above ${CONST.FOLDER_MAX_DEPTH}, make sure you have a module like MoarFolders to increase the default depth.`,
+    // Translation keys, not text: translations load after `init`, and Foundry localizes these when drawn.
+    name: i18nKey('Settings.FolderDepth.Name'),
+    hint: i18nKey('Settings.FolderDepth.Hint'),
     scope: 'world',
     config: true,
     type: Number,
     default: CONST.FOLDER_MAX_DEPTH,
   });
   (game as Game)?.settings?.register(CONSTANTS.module.name, 'tableImporter', {
-    name: 'Table Importer',
-    hint: 'Display the table importer button. This imports tables pasted from reddit.com/r/BehindTheTables and other formats. (requires reload)',
+    name: i18nKey('Settings.TableImporter.Name'),
+    hint: i18nKey('Settings.TableImporter.Hint'),
     scope: 'world',
     config: true,
     type: Boolean,
     default: true,
+    requiresReload: true,
   });
 }

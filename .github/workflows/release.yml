@@ -110,6 +110,14 @@ jobs:
       - name: NPM Install packages
         run: npm ci
 
+      # Never publish a release that fails type checks or tests. The build
+      # itself does not fail on type errors, so check them explicitly.
+      - name: NPM Run type check
+        run: npm run typecheck
+
+      - name: NPM Run tests
+        run: npm test
+
       # Build distribution.
       - name: NPM Run build
         run: npm run build
